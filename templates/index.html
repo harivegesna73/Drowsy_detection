@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SafeDrive - Real-Time Driver Monitoring</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e9f1f7 10%, #d6e4f0 100%), url('https://www.transparenttextures.com/patterns/pw-maze-white.png');
+      background-size: cover;
+      background-attachment: fixed;
+    }
+
+    .navbar {
+      background: linear-gradient(to right, #007bff, #0056b3);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding-top: 0.1rem;
+      padding-bottom: 0.1rem;
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-brand i {
+      font-size: 2rem;
+      margin-right: 10px;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      color: #ffffffcc;
+      margin-left: 52px;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .container {
+      margin-top: 2rem;
+    }
+
+    .card {
+      border: none;
+      border-radius: 1rem;
+      backdrop-filter: blur(12px);
+      background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+      font-weight: 600;
+    }
+
+    .btn-custom {
+      border-radius: 1rem;
+      font-weight: 500;
+    }
+
+    .video-container {
+      border-radius: 0.75rem;
+      background-color: #1e1e1e;
+      height: 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .alert-list .alert-entry {
+      background-color: #ffffff;
+      border-left: 5px solid #0d6efd;
+      padding: 10px 15px;
+      margin-bottom: 10px;
+      border-radius: 0.5rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .alert-list .alert-entry i {
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container d-flex flex-column align-items-start">
+      <a class="navbar-brand" href="#">
+        <i class="fas fa-car-crash"></i> SafeDrive
+      </a>
+      <div class="tagline">Stay Alert. Stay Alive.</div>
+    </div>
+  </nav>
+
+  <!-- Main Dashboard -->
+  <div class="container">
+    <div class="row g-4">
+      <!-- Video Feed -->
+      <div class="col-md-8">
+        <div class="card p-3">
+          <h5 class="card-title">Live Monitoring</h5>
+          <div class="video-container mb-3">
+            <img id="videoFeed" src="" alt="Video Feed" style="max-height: 100%;" hidden>
+            <p id="placeholder" class="text-light text-center">Camera feed will appear here</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-success btn-custom" id="startBtn"><i class="fas fa-play"></i> Start Monitoring</button>
+            <button class="btn btn-danger btn-custom" id="stopBtn"><i class="fas fa-stop"></i> Stop Monitoring</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts & Quick Actions -->
+      <div class="col-md-4">
+        <!-- Recent Alerts -->
+        <div class="card mb-4 p-3">
+          <h5 class="card-title"><i class="fas fa-bell me-2"></i>Recent Alerts</h5>
+          <div id="alertsContainer" class="alert-list" style="max-height: 200px; overflow-y: auto;">
+            <!-- Alerts will appear here -->
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card p-3">
+          <h5 class="card-title"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+          <div class="d-grid gap-2 mt-3">
+            <a href="/emergency" class="btn btn-outline-danger btn-custom"><i class="fas fa-phone"></i> Call Emergency</a>
+            <a href="/reststops" class="btn btn-outline-info btn-custom"><i class="fas fa-map-marker-alt"></i> Find Rest Stop</a>
+            <a href="/test-alert" class="btn btn-outline-warning btn-custom"><i class="fas fa-volume-up"></i> Test Alert</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const videoFeed = document.getElementById('videoFeed');
+    const placeholder = document.getElementById('placeholder');
+
+    startBtn.addEventListener('click', () => {
+      videoFeed.src = "/video_feed"; // Flask backend
+      videoFeed.hidden = false;
+      placeholder.style.display = 'none';
+      addAlert("Monitoring started", "info");
+    });
+
+    stopBtn.addEventListener('click', () => {
+      videoFeed.src = "";
+      videoFeed.hidden = true;
+      placeholder.style.display = 'block';
+      addAlert("Monitoring stopped", "warning");
+    });
+
+    const alertsContainer = document.getElementById('alertsContainer');
+
+    function addAlert(message, type = 'info') {
+      const iconMap = {
+        info: 'fas fa-info-circle text-info',
+        warning: 'fas fa-exclamation-triangle text-warning',
+        danger: 'fas fa-exclamation-circle text-danger',
+        success: 'fas fa-check-circle text-success'
+      };
+
+      const now = new Date();
+      const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const alertHTML = `
+        <div class="alert-entry">
+          <small class="text-muted">${timestamp}</small>
+          <div><i class="${iconMap[type]}"></i>${message}</div>
+        </div>
+      `;
+
+      alertsContainer.insertAdjacentHTML('afterbegin', alertHTML);
+    }
+
+    // Simulated real-time alerts
+    setTimeout(() => addAlert("Drowsiness detected", "danger"), 2000);
+    setTimeout(() => addAlert("Blink rate normal", "success"), 6000);
+    setTimeout(() => addAlert("Driver inactive for 3 minutes", "warning"), 10000);
+  </script>
+</body>
+</html>
