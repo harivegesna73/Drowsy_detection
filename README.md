@@ -55,12 +55,16 @@ cd Drowsy_detection
 pip install flask opencv-python tensorflow numpy
 ```
 
-3. Run the application:
+3. **Add the trained model file**:
+   - Place your trained drowsiness detection model file as `model/best_drowsiness_model.keras`
+   - See `model/README.md` for model specifications and requirements
+
+4. Run the application:
 ```bash
 python app.py
 ```
 
-4. Open your browser and navigate to `http://localhost:5000`
+5. Open your browser and navigate to `http://localhost:5000`
 
 ## Usage
 

@@ -80,3 +80,11 @@ instance/
 
 # Logs
 *.log
+
+# Large model files
+*.keras
+*.h5
+*.pkl
+*.joblib
+model/*.keras
+model/*.h5
